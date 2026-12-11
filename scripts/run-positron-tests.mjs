@@ -5,7 +5,9 @@
 // its extension host, via @posit-dev/positron-test-electron -- the Positron
 // analog of @vscode/test-electron.
 //
-// Run with `npm run test-positron` (which compiles first).
+// Run with `npm run test-positron` (which compiles first). Set
+// POSITRON_CHANNEL=daily to test against a daily Positron build (default:
+// stable). On headless Linux, wrap the command in `xvfb-run -a`.
 
 import { runTests } from '@posit-dev/positron-test-electron';
 import * as path from 'node:path';
@@ -27,7 +29,7 @@ async function main() {
 	);
 
 	const code = await runTests({
-		channel: 'stable',
+		channel: process.env.POSITRON_CHANNEL === 'daily' ? 'daily' : 'stable',
 		extensionDevelopmentPath,
 		extensionTestsPath
 	});

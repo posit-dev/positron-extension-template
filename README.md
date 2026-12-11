@@ -23,10 +23,15 @@ Click the "Use this template" button on GitHub to create your own repository bas
 
 ```
 positron-extension-template/
+├── .github/workflows/
+│   └── positron-api-tests.yaml  # CI for the Positron API tests
+├── scripts/
+│   └── run-positron-tests.mjs   # Launcher for the Positron API tests
 ├── src/
 │   ├── extension.ts      # Main extension entry point
 │   └── test/            # Test files
-│       ├── suite/       # Integration tests
+│       ├── suite/       # Integration tests (VS Code, mocked Positron API)
+│       ├── positron/    # Positron API tests (run inside a real Positron)
 │       ├── mocks/       # API mocks
 │       └── helpers/     # Test utilities
 ├── package.json          # Extension manifest
@@ -50,6 +55,7 @@ positron-extension-template/
 - `npm run watch` - Watch for changes and recompile
 - `npm run lint` - Run ESLint
 - `npm run test` - Run test suite
+- `npm run test-positron` - Run the Positron API tests inside a real Positron
 - `npm run pretest` - Compile and lint before testing
 
 ### Testing
@@ -74,25 +80,21 @@ The test suite includes:
 
 #### Positron API Tests
 
-To run tests against a real Positron instance, use [`positron-test-electron`](https://github.com/posit-dev/positron-test-electron):
+The tests in `src/test/positron/` run inside a real Positron build, so they exercise the live Positron API instead of a mock. [`positron-test-electron`](https://github.com/posit-dev/positron-test-electron) downloads Positron and runs them:
 
 ```bash
-npx positron-test-electron \
-    --channel daily \
-    --extension-development-path . \
-    --extension-tests-path ./out/test/index.js
+npm run test-positron
 ```
 
-Set `channel` to `daily` to test against upcoming changes, or `stable` to test against released builds. You can also pin a specific `version`:
+This tests against the latest stable release. Set `POSITRON_CHANNEL=daily` to test against upcoming changes:
 
 ```bash
-npx positron-test-electron \
-    --version 2026.08.0-365 \
-    --extension-development-path . \
-    --extension-tests-path ./out/test/index.js
+POSITRON_CHANNEL=daily npm run test-positron
 ```
 
-The package supports macOS, Windows, and Linux.
+It works on macOS, Windows, and Linux. On headless Linux, Positron needs a display server, so wrap the command in `xvfb-run -a`.
+
+The `Positron API Tests` GitHub Actions workflow runs the same command on every pull request and push to `main`. See [`src/test/positron/README.md`](src/test/positron/README.md) for how to add tests.
 
 ## 📚 Positron API Examples
 
@@ -104,7 +106,7 @@ This template demonstrates key Positron APIs:
 import { tryAcquirePositronApi, inPositron } from "@posit-dev/positron";
 
 // Check if running in Positron
-if (inPositron) {
+if (inPositron()) {
   console.log("Running in Positron!");
 }
 
