@@ -9,7 +9,7 @@ because there the Positron API is mocked.
 
 - `scripts/run-positron-tests.mjs` uses
   [`@posit-dev/positron-test-electron`](https://github.com/posit-dev/positron-test-electron)
-  to download (and cache, under `.positron-test/`) a stable Positron build,
+  to download (and cache, under `.positron-test/`) a Positron build,
   then runs the compiled Mocha entry point (`out/test/positron/index.js`)
   inside its extension host — the Positron analog of `@vscode/test-electron`.
 - `index.ts` is that entry point: it discovers `*.test.js` files in this
@@ -21,8 +21,19 @@ because there the Positron API is mocked.
 ## Running locally
 
 ```bash
-npm run test-positron
+npm run test-positron                          # against the latest stable Positron
+POSITRON_CHANNEL=daily npm run test-positron   # against a daily build
 ```
+
+This works on macOS, Windows, and Linux. On Linux, Positron needs a display
+server, so run it under `xvfb-run` when headless:
+
+```bash
+xvfb-run -a npm run test-positron
+```
+
+The suite also runs in CI on every pull request and push to `main` via the
+`Positron API Tests` workflow (`.github/workflows/positron-api-tests.yaml`).
 
 ## Adding tests
 
